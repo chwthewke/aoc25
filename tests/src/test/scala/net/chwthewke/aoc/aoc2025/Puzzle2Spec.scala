@@ -1,4 +1,5 @@
 package net.chwthewke.aoc
+package aoc2025
 
 import org.scalactic.TypeCheckedTripleEquals
 import org.scalatest.matchers.must.Matchers

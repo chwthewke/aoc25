@@ -4,10 +4,8 @@ import cats.effect.ExitCode
 import cats.effect.IO
 import cats.effect.IOApp
 
-object Main extends IOApp:
-
-  private val puzzles: Vector[Puzzle.Any] =
-    Vector( Puzzle1, Puzzle2, Puzzle3, Puzzle4, Puzzle5, Puzzle6, Puzzle7, Puzzle8, Puzzle9 )
+abstract class Launcher( year: Int ) extends IOApp:
+  protected def puzzles: Vector[Puzzle.Any]
 
   private case class Args( number: Int, useSample: Boolean, runBonus: Boolean )
 
@@ -26,7 +24,7 @@ object Main extends IOApp:
     args match
       case Args( puzzle ) :: Nil =>
         getPuzzle( puzzle.number )
-          .map( Runner.run( _, puzzle.runBonus, puzzle.useSample ) )
+          .map( Runner.run( _, year.toString, puzzle.runBonus, puzzle.useSample ) )
           .merge
           .as( ExitCode.Success )
       case _ => IO.println( "Invalid arguments" ).as( ExitCode.Error )

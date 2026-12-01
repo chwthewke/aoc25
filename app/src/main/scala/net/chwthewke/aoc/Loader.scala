@@ -11,8 +11,8 @@ object Loader:
     case Samples extends Source( "samples" )
     case Inputs  extends Source( "inputs" )
 
-  def load[F[_]: Sync]( source: Source, name: String ): F[Input] =
-    readClassLoaderResource[F]( s"${source.dir}/$name" )
+  def load[F[_]: Sync]( yearPath: String, source: Source, name: String ): F[Input] =
+    readClassLoaderResource[F]( s"$yearPath/${source.dir}/$name" )
       .through( utf8.decode )
       .through( text.lines )
       .compile

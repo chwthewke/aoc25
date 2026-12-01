@@ -1,4 +1,5 @@
 package net.chwthewke.aoc
+package aoc2025
 
 import cats.data.NonEmptyVector
 import cats.parse.Numbers

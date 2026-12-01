@@ -1,4 +1,5 @@
 package net.chwthewke.aoc
+package aoc2025
 
 import alleycats.std.iterable.*
 import cats.Monoid
@@ -186,6 +187,23 @@ object Puzzle9 extends Puzzle( 9, Shell.either.returns[Long] ):
           else Set.empty
       }
 
+// possible approach to simplifying things but still a bit tricky
+//    def bordersByRow2: Vector[Row] =
+//      val ( h: SortedMap[Int, Vector[Interval]], v: SortedMap[Int, Vector[( Int, Int )]] ) =
+//        reds
+//          .zip( reds.tail :+ reds.head )
+//          .foldMap:
+//            case ( p, q ) =>
+//              if ( p.y == q.y )
+//                ( SortedMap( p.y -> Vector( Interval( p.x, q.x ) ) ), SortedMap.empty[Int, Vector[( Int, Int )]] )
+//              else if ( p.x == q.x )
+//                val yMin = p.y min q.y
+//                val yMax = p.y max q.y
+//                ( SortedMap.empty[Int, Vector[Interval]], SortedMap( yMin -> Vector( ( p.x, yMax ) ) ) )
+//              else ( SortedMap.empty[Int, Vector[Interval]], SortedMap.empty[Int, Vector[( Int, Int )]] )
+//      ???
+//
+
     def bordersByRow: Either[String, Vector[Row]] =
       reds.zipWithIndex
         .groupByNev( _._1.y )
@@ -313,6 +331,7 @@ object Puzzle9 extends Puzzle( 9, Shell.either.returns[Long] ):
             case Right( next ) => go( next, remStops.tail )
 
       go( Vector.empty, stops )
+
   object Tiles:
     def loopStrict( reds: Vector[Pos] ): Either[String, Tiles] =
       reds.toNev

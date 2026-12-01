@@ -27,7 +27,7 @@ object Dependencies extends AutoPlugin {
 
     val algebra: Deps = libraryDependencies += "org.typelevel" %%% "algebra" % "2.13.0"
 
-    val catsEffectVersion: String = "3.6.3"
+    val catsEffectVersion: String = "3.7.1"
     val catsEffectKernel: Deps    = libraryDependencies += "org.typelevel" %%% "cats-effect-kernel" % catsEffectVersion
     val catsEffect: Deps          = libraryDependencies += "org.typelevel" %%% "cats-effect"        % catsEffectVersion
 
@@ -42,8 +42,8 @@ object Dependencies extends AutoPlugin {
     )
     val enumeratumCirce: Deps = libraryDependencies += "com.beachape" %%% "enumeratum-circe" % "1.9.0"
 
-    val fs2Core: Deps      = libraryDependencies += "co.fs2"    %%% "fs2-core"            % "3.12.0"
-    val fs2IO: Deps        = libraryDependencies += "co.fs2"    %%% "fs2-io"              % "3.12.0"
+    val fs2Core: Deps      = libraryDependencies += "co.fs2"    %%% "fs2-core"            % "3.16.0"
+    val fs2IO: Deps        = libraryDependencies += "co.fs2"    %%% "fs2-io"              % "3.16.0"
     val fs2DataCirce: Deps = libraryDependencies += "org.gnieh" %%% "fs2-data-json-circe" % "1.11.2"
 
     val pureconfigVersion = "0.17.9"
@@ -119,13 +119,13 @@ object Dependencies extends AutoPlugin {
     val flywayCore: Deps = libraryDependencies += "org.flywaydb"   % "flyway-core" % "11.10.3"
 
     val scalatest: Deps = libraryDependencies ++= Seq(
-      "org.scalatest"     %% "scalatest"       % "3.2.19",
+      "org.scalatest"     %% "scalatest"       % "3.2.20",
       "org.scalatestplus" %% "scalacheck-1-18" % "3.2.19.0"
     )
 
     val scalacheck: Deps = libraryDependencies ++= Seq(
-      "org.scalacheck"    %% "scalacheck"      % "1.19.0",
-      "io.chrisdavenport" %% "cats-scalacheck" % "0.3.2"
+      "org.scalacheck"    %% "scalacheck"      % "1.20.0",
+      "io.chrisdavenport" %% "cats-scalacheck" % "0.5.0"
     )
 
     val munitScalacheck: Deps = libraryDependencies ++= Seq(
@@ -133,7 +133,7 @@ object Dependencies extends AutoPlugin {
       "org.scalameta"     %%% "munit-scalacheck"  % "1.1.0",
       "org.typelevel"     %%% "munit-cats-effect" % "2.1.0",
       "org.scalacheck"    %%% "scalacheck"        % "1.18.1",
-      "io.chrisdavenport" %%% "cats-scalacheck"   % "0.3.2"
+      "io.chrisdavenport" %%% "cats-scalacheck"   % "0.5.0"
     )
 
     // munit-discipline has not been rebuilt against (binary-incompatible) munit 1.1.0 yet

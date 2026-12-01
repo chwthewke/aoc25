@@ -42,11 +42,11 @@ object Runner:
       case Read.Lines   => run( input.lines )
       case Read.Trimmed => run( input.trimmed )
 
-  def run( puzzle: Puzzle.Any, runBonus: Boolean, useSample: Boolean ): IO[Unit] =
+  def run( puzzle: Puzzle.Any, yearPath: String, runBonus: Boolean, useSample: Boolean ): IO[Unit] =
     puzzle match
-      case p: Puzzle[_, _, _, _] => runPuzzle( p, runBonus, useSample )
+      case p: Puzzle[_, _, _, _] => runPuzzle( p, yearPath, runBonus, useSample )
 
-  def runPuzzle[F[_], I, O, E]( puzzle: Puzzle[F, I, O, E], runBonus: Boolean, useSample: Boolean ): IO[Unit] =
+  def runPuzzle[F[_], I, O, E]( puzzle: Puzzle[F, I, O, E], yearPath: String, runBonus: Boolean, useSample: Boolean ): IO[Unit] =
     val task: puzzle.shell.In => puzzle.shell.Effect[puzzle.shell.Out] =
       if ( runBonus ) puzzle.runBonus else puzzle.run
 
@@ -59,7 +59,7 @@ object Runner:
 
     for
       t0     <- clock.monotonic
-      input  <- Loader.load[IO]( source, inputName )
+      input  <- Loader.load[IO]( yearPath, source, inputName )
       t1     <- clock.monotonic
       output <- nat( puzzle.shell.eff, useSample )( onInput( task, puzzle.shell.read )( input ) )
       t2     <- clock.monotonic

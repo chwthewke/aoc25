@@ -13,6 +13,7 @@ object Scalac extends AutoPlugin {
       "-language:higherKinds",
       "-language:implicitConversions",
       "-Wconf:any:verbose",
+      "-Werror",
       "-Wsafe-init",
       "-Wunused:implicits",
       "-Wunused:explicits",
@@ -21,7 +22,6 @@ object Scalac extends AutoPlugin {
       "-Wunused:params",
       "-Wunused:privates",
       "-Wvalue-discard",
-      "-Xfatal-warnings",
       "-Xkind-projector",
       "-Yexplicit-nulls"
     )

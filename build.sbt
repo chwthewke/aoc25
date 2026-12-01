@@ -12,7 +12,7 @@ enablePlugins( Scalafmt )
 enablePlugins( Dependencies )
 
 val sharedSettings = Seq(
-  scalaVersion                                          := "3.7.4",
+  scalaVersion                                          := "3.10.1",
   ideExcludedDirectories.withRank( KeyRanks.Invisible ) := Seq( target.value )
 )
 
@@ -43,7 +43,10 @@ val `advent-of-code-2025` = project
 val `advent-of-code-app` = project
   .in( file( "app" ) )
   .settings( sharedSettings )
-  .settings( Compile / run / fork := true )
+  .settings(
+    Compile / run / fork := true,
+    Compile / run / javaOptions += "--sun-misc-unsafe-memory-access=allow"
+  )
   .settings( fs2IO )
   .dependsOn( `advent-of-code-2025` )
   .enablePlugins( Scalac, BuildInfo )
