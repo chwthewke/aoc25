@@ -18,13 +18,14 @@ trait Shell:
   def read: Shell.Read[In]
   def eff: Shell.Eff[Effect, Error]
   def timeout: Duration
-  def hasBonusInput: Boolean
+  def hasBonusInput( useSample: Boolean ): Boolean
   def show: Show[Out]
 
   def returns[O: Show]: Shell.Aux[Effect, In, O, Error]
   def reads[I]( read: Shell.Read[I] ): Shell.Aux[Effect, I, Out, Error]
   def withTimeout( timeout: Duration ): Shell.Aux[Effect, In, Out, Error]
-  def withBonusInput: Shell.Aux[Effect, In, Out, Error]
+  final def withBonusInput: Shell.Aux[Effect, In, Out, Error] = withBonusInput( forSample = true, forReal = true )
+  def withBonusInput( forSample: Boolean = false, forReal: Boolean = false ): Shell.Aux[Effect, In, Out, Error]
   def sampleAware: Shell.Aux[Kleisli[Effect, Shell.IsSample, *], In, Out, Error]
 
 object Shell:
@@ -32,7 +33,8 @@ object Shell:
       override val read: Read[I],
       override val eff: Eff[F, E],
       override val timeout: Duration,
-      override val hasBonusInput: Boolean
+      val hasBonusInputForSample: Boolean,
+      val hasBonusInputForReal: Boolean
   )( using
       val show: Show[O],
       M: Monad[F]
@@ -44,23 +46,36 @@ object Shell:
 
     override lazy val monadInstance: Monad[F] = M
 
-    override def returns[O1: Show]: Aux[F, I, O1, E] = new Impl( read, eff, timeout, hasBonusInput )
+    override def hasBonusInput( useSample: Boolean ): Boolean =
+      if ( useSample ) hasBonusInputForSample else hasBonusInputForReal
 
-    override def reads[I1]( read1: Read[I1] ): Aux[F, I1, O, E] = new Impl( read1, eff, timeout, hasBonusInput )
+    private def copy0[F1[_], I1, O1, E1](
+        read0: Read[I1] = read,
+        eff0: Eff[F1, E1] = eff,
+        timeout0: Duration = timeout,
+        hasBonusInputForSample0: Boolean = hasBonusInputForSample,
+        hasBonusInputForReal0: Boolean = hasBonusInputForReal
+    )( using Show[O1], Monad[F1] ): Impl[F1, I1, O1, E1] =
+      new Impl( read0, eff0, timeout0, hasBonusInputForSample0, hasBonusInputForReal0 )
 
-    override def withTimeout( timeout1: Duration ): Aux[F, I, O, E] = new Impl( read, eff, timeout1, hasBonusInput )
+    override def returns[O1: Show]: Aux[F, I, O1, E] = copy0()
 
-    override def withBonusInput: Aux[F, I, O, E] = new Impl( read, eff, timeout, true )
+    override def reads[I1]( read1: Read[I1] ): Aux[F, I1, O, E] = copy0( read0 = read1 )
+
+    override def withTimeout( timeout1: Duration ): Aux[F, I, O, E] = copy0( timeout0 = timeout1 )
+
+    override def withBonusInput( forSample: Boolean = false, forReal: Boolean = false ): Aux[F, I, O, E] =
+      copy0( hasBonusInputForSample0 = forSample, hasBonusInputForReal0 = forReal )
 
     override def sampleAware: Aux[Kleisli[F, IsSample, *], I, O, E] =
-      new Impl( read, Eff.SampleAware( eff ), timeout, hasBonusInput )
+      copy0( eff0 = Eff.SampleAware( eff ) )
 
   type Aux[F[_], I, O, E] = Shell { type In = I; type Out = O; type Effect = F; type Error = E }
 
   private val defaultTimeout: Duration = 1.minute
 
   private def withEffect[F[_]: Monad, E]( eff: Eff[F, E] ): Shell.Aux[F, Vector[String], Int, E] =
-    new Impl( Read.Lines, eff, defaultTimeout, hasBonusInput = false )
+    new Impl( Read.Lines, eff, defaultTimeout, hasBonusInputForSample = false, hasBonusInputForReal = false )
 
   val default: Shell.Aux[Id, Vector[String], Int, Nothing] = withEffect( Eff.IdEff )
 

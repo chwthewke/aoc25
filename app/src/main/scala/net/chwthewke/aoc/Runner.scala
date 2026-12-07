@@ -46,13 +46,18 @@ object Runner:
     puzzle match
       case p: Puzzle[_, _, _, _] => runPuzzle( p, yearPath, runBonus, useSample )
 
-  def runPuzzle[F[_], I, O, E]( puzzle: Puzzle[F, I, O, E], yearPath: String, runBonus: Boolean, useSample: Boolean ): IO[Unit] =
+  def runPuzzle[F[_], I, O, E](
+      puzzle: Puzzle[F, I, O, E],
+      yearPath: String,
+      runBonus: Boolean,
+      useSample: Boolean
+  ): IO[Unit] =
     val task: puzzle.shell.In => puzzle.shell.Effect[puzzle.shell.Out] =
       if ( runBonus ) puzzle.runBonus else puzzle.run
 
     val inputName: String =
       puzzle.puzzleNumber.toString
-        + ( if ( runBonus && puzzle.shell.hasBonusInput ) "-bonus" else "" )
+        + ( if ( runBonus && puzzle.shell.hasBonusInput( useSample ) ) "-bonus" else "" )
         + ".txt"
 
     val source: Source = if ( useSample ) Source.Samples else Source.Inputs
